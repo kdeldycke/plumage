@@ -23,8 +23,9 @@ permissions: {}
 jobs:
 
   lint:
-    uses: kdeldycke/repomatic/.github/workflows/lint.yaml@94a5f543d75da9342a1ad315251988360e580ab1 # v7.17.0
-    permissions: {}
+    uses: kdeldycke/repomatic/.github/workflows/lint.yaml@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
+    permissions:
+      contents: read
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
