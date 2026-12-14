@@ -36,17 +36,30 @@ name: 🔬 Tests
 
 permissions: {}
 
+# A release push lands in a group of its own, keyed on its SHA, so no later push
+# cancels the one post-merge run of the release tree. `cancel-in-progress` alone
+# cannot spare it: GitHub reads that value from the newer run. Its head commit is
+# the post-release bump, which follows the release commit in the same push.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.event.head_commit.message, '[changelog] Release') }}
+  group: >-
+    ${{ github.workflow }}-${{
+      github.event.pull_request.number
+      || (
+        (startsWith(github.event.head_commit.message, '[changelog] Release')
+        || startsWith(github.event.head_commit.message, '[changelog] Post-release'))
+        && github.sha
+      )
+      || github.ref
+    }}
+  cancel-in-progress: true
 
 # Supply-chain cooldown: no package published within the window can be resolved by
 # any command in this workflow. Set here, not per command, so it also covers the
 # `metadata` bootstrap and any step added later; a workflow-level `env:` cannot
 # reference `needs`, so the window is a literal kept equal to `[tool.repomatic]
-# minimum-release-age`. repomatic's own test suite enforces that upstream; a
-# synced copy is kept in step by hand. Deliberate bypasses are per-package CLI
-# flags (`--exclude-newer-package`, `--min-release-age-exclude`).
+# minimum-release-age`. repomatic's own test suite enforces that upstream, and
+# `repomatic init` writes a synced copy from that key. Deliberate bypasses are
+# per-package CLI flags (`--exclude-newer-package`, `--min-release-age-exclude`).
 # See https://repomatic.net/workflows#install-time-cooldown for the rationale.
 env:
   NPM_CONFIG_MIN_RELEASE_AGE: 7
