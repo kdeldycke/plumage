@@ -110,11 +110,6 @@ test = [
   # this suite is the only thing importing it, so it says so instead of relying on that.
   "pyyaml>=6",
 ]
-typing = [
-  # Stubs for the pyyaml test dependency, which ships no inline types: ty reads the API of
-  # PyYAML from them rather than inferring it from the source. 6 matches the pyyaml floor.
-  "types-pyyaml>=6",
-]
 
 [tool.uv]
 required-version = ">=0.12.22"
