@@ -99,8 +99,9 @@ test = [
   # 9.0 is the first release reading [tool.pytest] natively. Older ones only look for
   # [tool.pytest.ini_options], and silently run without this project's addopts.
   "pytest>=9",
-  # Required by --cov and --cov-precision in the [tool.pytest] addopts. 6.1 is the first
-  # release whose term report honors --cov-precision; 7 is a tested floor above it.
+  # Required by --cov and --cov-report in the [tool.pytest] addopts, which measure and
+  # report with the [tool.coverage] settings. 7 is the major release CI runs: no older
+  # one was checked.
   "pytest-cov>=7",
   # Required by --numprocesses and --dist in the [tool.pytest] addopts. No API sets this
   # floor: 3.8 added nothing those addopts use, and it is the release CI runs.
@@ -217,10 +218,10 @@ rules.unsound-return = "error"
 addopts = [
   # Show the N slowest tests.
   "--durations=10",
-  # Coverage settings - customize the package name for your project.
+  # Turn coverage on and name what to measure. Everything about *how* coverage is
+  # measured and reported (branch coverage, precision, and the report.fail_under
+  # ratchet) lives in [tool.coverage] instead.
   "--cov=plumage",
-  "--cov-branch",
-  "--cov-precision=2",
   "--cov-report=term",
   # Run tests in parallel, one worker per logical CPU. `auto` counts physical
   # cores once the pytest-xdist[psutil] test dependency is installed, which
@@ -253,6 +254,23 @@ strict_markers = true
 testpaths = [ "tests" ]
 # Make sure tests that are expected to fail do not resurrect and start working.
 xfail_strict = true
+
+[tool.coverage]
+# https://coverage.readthedocs.io/en/latest/config.html
+run.branch = true
+# Coverage ratchet: the suite fails below this percentage, 0 disables it.
+# Raise it to a few points under the number your suite actually reaches: close
+# enough to catch a real regression, loose enough to absorb the spread across
+# an OS matrix.
+#
+# Set the floor here and nowhere else. A --cov-fail-under flag outranks this
+# value, so passing one from a CI workflow silently shadows whatever a project
+# configures. No `[tool.repomatic]` key sets it either, for the same reason.
+# The two runs not meant to clear a full-suite floor opt out explicitly
+# instead: a partial CI slice with --cov-fail-under=0, and a focused local run
+# with --no-cov.
+report.fail_under = 72
+report.precision = 2
 
 [tool.bumpversion]
 current_version = "5.0.1.dev0"
