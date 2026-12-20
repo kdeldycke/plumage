@@ -22,8 +22,7 @@ from . import PLUMAGE_ROOT
 
 
 def add_favicon_assets(sender):
-    """Copy all individual files found in /static/favicon theme's folder to the root of
-    the generated site.
+    """Copy every file of the theme's static/favicon folder to the generated site root.
 
     Favicons were generated with RealFaviconGenerator v0.16:
     https://realfavicongenerator.net

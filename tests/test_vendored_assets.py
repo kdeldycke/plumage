@@ -45,20 +45,21 @@ STATIC = PLUMAGE_ROOT / "static"
 TEMPLATES = PLUMAGE_ROOT / "templates"
 WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
 
-# Every read below names UTF-8, the way dom_transforms.py and webassets.py do, rather than
-# taking the platform default: cp1252 on Windows. The templates carry arrows and an ➟, the
-# workflow names carry emoji, and none of that decodes there. This one runs at import time,
-# so the whole module would fail to collect.
+# Every read below names UTF-8, the way dom_transforms.py and webassets.py do, rather
+# than taking the platform default: cp1252 on Windows. The templates carry arrows and
+# an ➟, the workflow names carry emoji, and none of that decodes there. This one runs
+# at import time, so the whole module would fail to collect.
 MAIN_SCSS = (STATIC / "css" / "main.scss").read_text(encoding="utf-8")
 
 FONT_DIR_URL = "/theme/fonts"
-"""Where the theme serves its fonts from, once Pelican has copied `static/` to `theme/`."""
+"""Where the theme serves its fonts, once Pelican has copied `static/` to `theme/`."""
 
 FONT_FILES = re.findall(r"url\('#\{\$bootstrap-icons-font-dir\}/([^']+)'\)", MAIN_SCSS)
 """Every font `main.scss` points an `@font-face` at, read off the source.
 
-Matched in the source rather than in compiled CSS on purpose: compiling `main.scss` pulls
-in Bootstrap from `node_modules`, and the suite is meant to run without the npm toolchain.
+Matched in the source rather than in compiled CSS on purpose: compiling `main.scss`
+pulls in Bootstrap from `node_modules`, and the suite is meant to run without the npm
+toolchain.
 """
 
 SCRIPT_FILES = sorted({
@@ -140,7 +141,7 @@ def test_no_asset_is_loaded_from_a_cdn():
 
 @pytest.mark.parametrize("name", sorted(VENDORED))
 def test_vendored_asset_is_declared_as_a_dependency(name):
-    """Its version has to live in a manifest, which is the only thing Dependabot reads."""
+    """Its version has to live in a manifest, the only thing Dependabot reads."""
     package = json.loads((PLUMAGE_ROOT / "package.json").read_text(encoding="utf-8"))
     assert VENDORED[name].split("/")[0] in package["dependencies"]
 

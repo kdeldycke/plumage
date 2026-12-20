@@ -19,32 +19,28 @@ Position alone does not settle ownership, though. `release.yaml` declares `publi
 
 ### Bumping the repomatic pin
 
-Regenerate rather than search-and-replace, so codegen changes (new job permissions, reshaped triggers) come along:
+The `sync-repomatic` job opens the upgrade pull request once a release clears the cooldown, and `/repomatic-upgrade` handles what follows. To adopt a release before that, regenerate rather than search-and-replace, so codegen changes (new job permissions, reshaped triggers) come along:
 
 ```shell-session
-$ uvx --no-progress 'repomatic==X.Y.Z' init \
+$ uvx --no-progress --exclude-newer '{window}' --exclude-newer-package repomatic=P0D 'repomatic==X.Y.Z' init --no-cooldown \
     workflows/autofix.yaml workflows/autolock.yaml workflows/cancel-runs.yaml \
     workflows/changelog.yaml workflows/docs.yaml workflows/labels.yaml \
-    workflows/lint.yaml workflows/release.yaml workflows/tests.yaml \
-    publish-pypi-action
+    workflows/lint.yaml workflows/release.yaml workflows/tests.yaml
 ```
 
-Naming the workflow files individually is deliberate: a bare `repomatic init` also materializes labels config and a changelog, and an unqualified `workflows` selector bypasses scope gating.
+`{window}` is the `UV_EXCLUDE_NEWER` value of the workflows. `--no-cooldown` lets `init` move the pin to a release still inside that window, which it otherwise holds back. Naming the workflow files individually is deliberate: a bare `repomatic init` also materializes labels config and a changelog, and an unqualified `workflows` selector bypasses scope gating.
 
 `debug.yaml` is not in the list: repomatic 7.14.0 made it opt-in, and naming it while `[tool.repomatic] debug.sync` is unset writes nothing. Set that key to bring it back.
 
-`init` does not reach into downstream-owned jobs. After it runs, update by hand in `autofix.yaml`, which is the only file left carrying either:
+Whichever way the pin moves, `init` realigns the `repomatic==X.Y.Z` pin of each `pr-sync` call in `autofix.yaml`, and leaves the rest of the downstream-owned jobs alone. Update by hand the `astral-sh/setup-uv` steps of `autofix.yaml`, `lint.yaml` and `tests.yaml`: the action pin, and the uv `version:` each step carries. Match the pair the reusable workflows use at the new tag. The uv version must satisfy `[tool.uv] required-version`, which `init` syncs too: below it, every `uv run` step fails with `Required uv version ... does not match the running version`. `lint-repo` warns when a step omits the version, when two steps disagree, or when the pinned action cannot checksum-verify that uv.
 
-- the `uvx --no-progress --exclude-newer-package repomatic=P0D 'repomatic==X.Y.Z' pr-sync` version strings, one per PR-opening job, so four of them today. Count them rather than trusting this number: a new `sync-` or `format-` job adds one, which is how the count went from three to four. `repomatic lint-repo` catches a stale one as an *error* and exits non-zero, and fails one missing the `--exclude-newer-package` exemption the same way, so a missed occurrence reddens the Lint workflow rather than lurking. `repomatic init` realigns them on its own, exemption included, so the hand edit is now a check rather than a chore
-- action pins that upstream moved, like `astral-sh/setup-uv`, and the uv `version:` each of its steps carries. `lint-repo` warns when a step omits it, when two steps disagree, or when the pinned action cannot checksum-verify that uv, so match the managed `.github/actions/publish-pypi/action.yaml`
-
-Only for the bump you are performing, though: `sync-workflow-pins` bumps those same literals on its own schedule, once a release clears the cooldown. The hand edit is what makes them match the `uses:` ref you just moved, in the same commit.
+Only for the bump you are performing, though: `sync-action-pins` and `sync-workflow-pins` bump those same literals on their own schedule, once a release clears the cooldown. The hand edit is what makes them match the `uses:` ref you just moved, in the same commit.
 
 Check the release notes for breaking changes needing manual follow-up, like a renamed autofix job whose old PR branch must be closed.
 
 ### Tools called from workflows are version-pinned
 
-Every external tool a workflow invokes carries an exact version literal, in one of the two shapes `sync-workflow-pins` recognizes: `uvx '<pkg>==X.Y.Z'` for PyPI, and `npm install pkg@X.Y.Z` for npm. That job resolves each to the newest release past the shared `minimum-release-age` cooldown (default `"8 days"`, so no explicit `[tool.repomatic]` entry is needed) and opens a pull request. Anything invoked unpinned silently floats to the newest release on every run, outside that cooldown.
+Every external tool a workflow invokes carries an exact version literal, in a shape `sync-workflow-pins` recognizes: `uvx '<pkg>==X.Y.Z'` for PyPI, `npm install pkg@X.Y.Z` for npm, and the `version:` input of `astral-sh/setup-uv` for uv itself. That job resolves each to the newest release past the shared `minimum-release-age` cooldown (default `1 week`, so no explicit `[tool.repomatic]` entry is needed) and opens a pull request. Anything invoked unpinned silently floats to the newest release on every run, outside that cooldown.
 
 This is why djlint is *not* a `[project.optional-dependencies]` extra. As a locked dependency its version moved through `sync-uv-lock`, which works, but it also published a meaningless `plumage[djlint]` extra to PyPI. As a pinned `uvx` call it stays on the same footing as every other CI-only linter. Run it locally the way CI does, with `uvx 'djlint==X.Y.Z' --lint plumage/templates/*.html`.
 
@@ -112,14 +108,6 @@ The seven downstream jobs sit on `ubuntu-26.04`, moved there from `ubuntu-24.04`
 
 Prefer that move generally. A runner-provided tool has no version anywhere in the repository, so reaching for the pinned dependency that already does the job beats finding a way to pin the tool.
 
-### Known lint warning: top-level workflow permissions
-
-`repomatic lint-repo` warns that `autofix.yaml`, `lint.yaml`, and `release.yaml` define custom job steps but carry no top-level `permissions` key. Leave it that way. The check has a second arm that fires in the opposite direction: under a top-level `permissions: {}`, a job calling a reusable workflow without its own `permissions:` block is handed an empty scope set, and GitHub aborts the run at startup.
-
-The managed caller job in each of these files is exactly such a job, and `generate_thin_caller` rebuilds it from scratch with no `permissions:` key. Adding the top-level key would satisfy the lint today and break the workflow on the next re-sync. There is no `[tool.repomatic]` setting to grant scopes to a generated caller job.
-
-The warning is advisory: `lint-repo` exits 0. Least privilege is instead declared per job on the downstream-owned jobs, which survive a re-sync.
-
 ### `REPOMATIC_PAT` needs `Administration: Read-only`
 
 Since repomatic 7.9.0 the `lint-repo` job *fails* without that scope rather than skipping the checks that need it, so the Lint workflow stays red until the token is regenerated. The error is explicit: `Token lacks 'Administration: Read-only' permission`. The setup guide issue carries a pre-filled link for the regeneration. Nothing in the repository can fix this: the token is a GitHub account setting.
@@ -131,14 +119,11 @@ Since repomatic 7.9.0 the `lint-repo` job *fails* without that scope rather than
 - `gitignore.extra-categories = ["node"]` keeps Node entries when `sync-gitignore` regenerates `.gitignore`, since the webassets pipeline installs `node_modules` into the package directory.
 - `workflow.ignore-paths = ["citation.cff"]` strips a canonical trigger path this project does not carry.
 
-`[tool.uv]`, `[tool.typos]`, and `[tool.bumpversion]` are synced from repomatic's bundled templates. Local edits to them are re-applied on the next sync, so put deviations behind a `[tool.repomatic]` setting instead. `[tool.mypy]` and `[tool.pytest]` are seeded once and never revisited: `lint-repo` warns when the bundled template gains an entry they lack.
+`[tool.uv]`, `[tool.typos]`, and `[tool.bumpversion]` are synced from repomatic's bundled templates. Local edits to them are re-applied on the next sync, so put deviations behind a `[tool.repomatic]` setting instead. `[tool.pytest]` and `[tool.ty]` are seeded once and never revisited: `lint-repo` warns when the bundled template gains an entry they lack.
 
-`[tool.typos]` merges rather than overwrites: local additions to `extend-words` and `extend-identifiers` survive a re-sync, but the merge reorders keys (bundled first, local appended) and discards any comment written inside the section. Document why a word is allowlisted here, not there. Currently allowlisted on top of the bundled defaults:
+`[tool.typos]` merges rather than overwrites: local additions to `extend-words` and `extend-identifiers` survive a re-sync, but the merge reorders keys (bundled first, local appended), rewrites the comments of those two tables, and drops a comment beside any key the template owns. Document why a word is allowlisted here, not there. `ges` is the one word allowlisted on top of the bundled defaults: Pygments' CSS class for the `Generic.EmphStrong` token, present in every generated stylesheet under `plumage/static/css/pygments/`.
 
-- `ges`: Pygments' CSS class for the `Generic.EmphStrong` token, present in every generated stylesheet under `plumage/static/css/pygments/`.
-- `certifi`: the PyPI package, named in the generated `docs/assets/dependencies.mmd` graph.
-
-`files.extend-exclude` carries `*.min.js` for the same reason, and survives a re-sync the same way: the merge grafts local-only keys onto the bundled template. Minified bundles are mangled identifiers end to end and read as one long typo, `bootstrap.bundle.min.js` alone reporting 23, every one a two-letter identifier the minifier produced. Spelling those fragments out here would trip the checker again, since it reads this file too; the `<!-- typos:off -->` markers are the way out when one has to be quoted. None of it is fixable anyway, since `sync-vendored-assets` overwrites those files from `node_modules` on every refresh. The glob splits the tree exactly where it should: every script vendored out of an npm package is minified, and the theme's own `main.js` deliberately is not, so it stays covered. Same shape as stylelint's `ignoreFiles` skipping the generated Pygments stylesheets.
+`files.extend-exclude` carries `*.min.js` for the same reason, and survives a re-sync the same way: the merge appends the local-only items of an array after the template's. Minified bundles are mangled identifiers end to end and read as one long typo, `bootstrap.bundle.min.js` alone reporting 23, every one a two-letter identifier the minifier produced. Spelling those fragments out here would trip the checker again, since it reads this file too; the `<!-- typos:off -->` markers are the way out when one has to be quoted. None of it is fixable anyway, since `sync-vendored-assets` overwrites those files from `node_modules` on every refresh. The glob splits the tree exactly where it should: every script vendored out of an npm package is minified, and the theme's own `main.js` deliberately is not, so it stays covered. Same shape as stylelint's `ignoreFiles` skipping the generated Pygments stylesheets.
 
 `[tool.uv]`'s `exclude-newer` must stay in `pyproject.toml`, not only in a personal `~/.config/uv/uv.toml`: CI runners have no user-level uv config, so a locally-declared cooldown silently does not apply to `sync-uv-lock`.
 
@@ -231,11 +216,9 @@ When adding or renaming a user-facing setting, update the settings table in `rea
 
 ### Python version coverage in CI
 
-The `tests.yaml` matrix covers the full 3.11-3.14 range the classifiers advertise, and no downstream job pins `python-version`.
+The `tests.yaml` matrix covers the full 3.11-3.15 range the classifiers advertise, and no downstream job pins `python-version`.
 
-Both used to stop at 3.12, to keep `uv.lock`'s watchfiles 0.24.0 from falling back to a Rust build. That floor was the binding constraint but the cap was set one version too low: 0.24.0 does publish a cp313 wheel, and 3.14 was the first version it left uncovered. watchfiles 1.2.0 publishes cp310 through cp315, so the whole range installs from wheels. If a future resolution walks watchfiles back, 3.14 is the job that fails first.
-
-Only jobs that install the project were ever affected. The two Jinja jobs used to carry the same pin, and lost it when djlint moved to a `uvx` call that never touches `uv.lock`.
+`uv.lock` holds no `cp315` wheel of markupsafe or PyYAML, so the 3.15 cell builds both from their sdists. A failure in that cell alone points at one of those two builds first.
 
 ## Python compatibility
 
@@ -244,8 +227,6 @@ The floor is Python 3.11 (`requires-python = ">= 3.11"`). Unavailable syntax:
 - multi-line f-string expressions (3.12+): split into concatenated strings
 
 Pelican sets the floor as much as the theme does: 4.12.0, the declared `pelican` floor, is the first release requiring 3.11, and `pelican-myst-reader` `2.0.0b0` requires it too. Exception groups, `except*` and the `Self` type hint came along with it and need no `typing_extensions` fallback.
-
-`mypy` passing locally on a newer interpreter does not mean it passes in CI. Check against the minimum when touching type-sensitive code.
 
 ### Content is parsed by the MyST reader, through two renderers
 
@@ -304,4 +285,4 @@ This workflow is the exception to the managed-caller rule described above. Repom
 
 It also will not create the file. Seed a stub carrying a `jobs:` key first, then run the init to have the header generated.
 
-Because no job here calls a reusable workflow, the top-level `permissions: {}` is safe, unlike in `autofix.yaml`, `lint.yaml` and `release.yaml`. The `tests` job declares `contents: read` for itself.
+Like every workflow here, it carries a top-level `permissions: {}`, so the `tests` job declares `contents: read` for itself.

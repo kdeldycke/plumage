@@ -33,7 +33,7 @@ ALL_TEMPLATES = sorted(p.name for p in (PLUMAGE_ROOT / "templates").glob("*.html
 
 def classes(element) -> str:
     """Normalize an element's class attribute, which templates pad with spaces."""
-    return " ".join((element.attr("class") or "").split())
+    return " ".join(str(element.attr("class") or "").split())
 
 
 def test_theme_ships_templates():
@@ -403,10 +403,9 @@ def term(name: str, kind: str = "tag") -> SimpleNamespace:
 
 TAG = term("python")
 
-TAG_BADGE_CALLERS: tuple[tuple[str, dict], ...] = (
+TAG_BADGE_CALLERS = (
     # Template rendering a badge through the macro, and what it needs on top of the
-    # site-wide `tags` list all three of them walk. Annotated because one of the three
-    # needs no extra context, and mypy cannot infer an element type from the empty dict.
+    # site-wide `tags` list all three of them walk.
     ("article.html", {"article": TRANSLATED_CONTENT | {"tags": [TAG]}}),
     ("tags.html", {}),
     ("projects.html", {"PROJECTS": [{"name": "Test Project", "tools": ["python"]}]}),

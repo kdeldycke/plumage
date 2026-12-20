@@ -18,7 +18,7 @@ from pyquery import PyQuery as pq
 
 
 def transform(path, context):
-    """Rewrite a page in place, adding the Bootstrap classes the theme's styles hang off.
+    """Rewrite a page in place, adding Bootstrap classes the theme's styles hang off.
 
     Connected to Pelican's ``content_written`` signal, which hands over the path of the
     page just written and the site context. Nothing below reads the context: every
@@ -45,22 +45,23 @@ def transform(path, context):
 
     # Style blockquotes in the way Bootstrap does.
     doc("blockquote").add_class(
-        "blockquote border-start border-primary-subtle bg-dark-subtle fs-6 border-4 ps-2",
+        "blockquote border-start border-primary-subtle bg-dark-subtle"
+        " fs-6 border-4 ps-2",
     )
     doc("blockquote p").add_class("p-2")
 
     # Give every code block the .highlight container the styling hangs off.
     #
-    # Which markup a block arrives in depends on the reader and renderer that produced the
-    # page, and only one of the three needs help. reStructuredText's `code-block` and
-    # MyST's Sphinx renderer both wrap the block in a <div class="highlight">, but MyST's
-    # docutils renderer, the one it uses for any document without an intra-site link, a
-    # bibliography or maths, emits a bare <pre class="code ... literal-block">.
+    # Which markup a block arrives in depends on the reader and renderer that produced
+    # the page, and only one of the three needs help. reStructuredText's `code-block`
+    # and MyST's Sphinx renderer both wrap the block in a <div class="highlight">, but
+    # MyST's docutils renderer, the one it uses for any document without an intra-site
+    # link, a bibliography or maths, emits a bare <pre class="code ... literal-block">.
     #
     # That distinction is invisible until it is not: every stylesheet under
-    # static/css/pygments/ is generated with `-a ".highlight"`, and code.scss is scoped the
-    # same way, so a block that never gets the class renders with no syntax colors at all.
-    # Pygments still emits the token spans, and nothing selects them.
+    # static/css/pygments/ is generated with `-a ".highlight"`, and code.scss is scoped
+    # the same way, so a block that never gets the class renders with no syntax colors
+    # at all. Pygments still emits the token spans, and nothing selects them.
     #
     # Matching on `code` as well as `literal-block` keeps plain docutils literal blocks,
     # which carry no lexer output, out of it. The wrap has to happen before the styling
@@ -94,4 +95,4 @@ def transform(path, context):
 
     # Save result.
     with open(path, "w", encoding="utf-8") as source:
-        source.write(doc.outerHtml())
+        source.write(doc.outer_html())

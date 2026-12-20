@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-"""Setup the `webassets <https://github.com/miracle2k/webassets>`_ plugin for Pelican."""
+"""Set up the `webassets <https://github.com/miracle2k/webassets>`_ Pelican plugin."""
 
 import os
 from shutil import which
@@ -47,7 +47,7 @@ def postcss_config():
     ]
 
     # Check if the path exist in any of the environment locations.
-    env_path = os.pathsep.join([*cli_search_path, os.getenv("PATH")])
+    env_path = os.pathsep.join([*cli_search_path, os.environ.get("PATH", os.defpath)])
     postcss_bin = which(POSTCSS_CLI_NAME, path=env_path)
 
     if not postcss_bin:
@@ -81,9 +81,10 @@ def postcss_config():
 def setup_webassets(conf: dict[str, Any]) -> dict[str, Any]:
     """Setup pelican-webassets plugin configuration."""
     # PostCSS is the only filter the theme configures. In particular no LIBSASS_STYLE:
-    # the {% assets %} pipeline in base.html ends on a cssmin pass, so asking libsass for
-    # compressed output too would only do the same work twice. See the parameters each
-    # filter accepts: https://webassets.readthedocs.io/en/latest/builtin_filters.html
+    # the {% assets %} pipeline in base.html ends on a cssmin pass, so asking libsass
+    # for compressed output too would only do the same work twice. See the parameters
+    # each filter accepts:
+    # https://webassets.readthedocs.io/en/latest/builtin_filters.html
     #
     # Update the defaults with user-defined values.
     webassets_conf = postcss_config() | dict(conf.get("WEBASSETS_CONFIG", {}))

@@ -18,8 +18,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 import pelican
 import pytest
 from jinja2 import ChoiceLoader, DictLoader, Environment, FileSystemLoader, nodes
@@ -28,6 +26,10 @@ from pyquery import PyQuery as pq
 
 from plumage import PLUMAGE_ROOT, __version__
 from plumage.config import scripts_digest
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 TEMPLATE_DIR = PLUMAGE_ROOT / "templates"
 
@@ -41,7 +43,7 @@ class StubAssetsExtension(Extension):
     """
 
     # Not annotated ClassVar, as ruff would have it: Jinja declares tags as an instance
-    # variable, and mypy rejects overriding one with a class variable.
+    # variable, and ty rejects overriding one with a class variable.
     tags = {"assets"}  # noqa: RUF012
 
     def parse(self, parser):
@@ -69,11 +71,11 @@ BASE_CONTEXT: dict = {
     "hidden_pages": [],
     "MENUITEMS": [],
     "pages": [],
-    # Plain values the base template expects from Pelican and from check_config(). The two
-    # versions are read off the modules check_config() reads them from, rather than pinned:
-    # nothing bumps a literal here, so a pinned one would go stale on the next release and
-    # leave the footer asserting a version no longer shipped. The digest of the scripts
-    # comes from the function check_config() calls, for the same reason.
+    # Plain values the base template expects from Pelican and from check_config(). The
+    # two versions are read off the modules check_config() reads them from, rather than
+    # pinned: nothing bumps a literal here, so a pinned one would go stale on the next
+    # release and leave the footer asserting a version no longer shipped. The digest of
+    # the scripts comes from the function check_config() calls, for the same reason.
     "AUTHOR": "Test Author",
     "CODE_STYLE": "monokai",
     "DEFAULT_LANG": "en",
