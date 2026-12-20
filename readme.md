@@ -24,9 +24,9 @@ it is now generic enough to be used by anyone.
 
 - Projects template:
 
-  |             ![Plumage projects: code showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-code.jpeg)              |             ![Plumage projects: videos showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-videos.jpeg)              |             ![Plumage projects: themes showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-themes.jpeg)              |
-  | :--------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: |
-  | Code showcase ([source](https://github.com/kdeldycke/kevin-deldycke-blog/blob/ebe0d17a59730457c3016dff77fdfa799a80d756/content/templates/code.html)) | Videos showcase ([source](https://github.com/kdeldycke/kevin-deldycke-blog/blob/f778998376fa5c68f1a02129884b89592b641777/content/templates/videos.html)) | Themes showcase ([source](https://github.com/kdeldycke/kevin-deldycke-blog/blob/f778998376fa5c68f1a02129884b89592b641777/content/templates/themes.html)) |
+  | ![Plumage projects: code showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-code.jpeg) | ![Plumage projects: videos showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-videos.jpeg) | ![Plumage projects: themes showcase](https://raw.githubusercontent.com/kdeldycke/plumage/main/docs/assets/projects-themes.jpeg) |
+  | :-------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: |
+  |                                                        Code showcase                                                        |                                                         Videos showcase                                                         |                                                         Themes showcase                                                         |
 
 - Based on [Bootstrap v5](https://getbootstrap.com).
 
@@ -130,7 +130,7 @@ Plumage can be customized by adding these optional parameters to your
 | `COPYRIGHT`                                                                                   |               | Additional copyright statement to add in the third column of the footer.                                                                                       |
 | `DISCLAIMER`                                                                                  |               | Override the disclaimer notice that gets displayed at the fourth column of the footer.                                                                         |
 | [`DISQUS_SITENAME`](http://docs.getpelican.com/en/stable/settings.html#DISQUS_SITENAME)       |               | Pelican can handle Disqus comments. Specify the Disqus sitename identifier here.                                                                               |
-| `FAVICON_LINKS`                                                                               | `True`        | Fetch link's icons from [Google's favicons webservice](https://www.google.com/s2/favicons).                                                                    |
+| `FAVICON_LINKS`                                                                               | `True`        | Fetch link's icons from Google's favicons webservice (`https://www.google.com/s2/favicons`).                                                                   |
 | `GOOGLE_ANALYTICS`                                                                            |               | Set to a Google tag ID to have the `gtag.js` snippet emitted. Prefer `ANALYTICS` for anything else.                                                            |
 | `LAYOUT`                                                                                      |               | Set to `"full-width"` to drop both sidebars and let the content span the whole page. Also settable per-template, as `projects.html` does.                      |
 | `LEFT_SIDEBAR`                                                                                |               | HTML content to put as-is in the left sidebar.                                                                                                                 |
@@ -148,8 +148,7 @@ Plumage can be customized by adding these optional parameters to your
 
 Most of these [parameters are similar to `notmyidea`'s
 ](https://docs.getpelican.com/en/latest/settings.html#themes) (Pelican's default
-theme). For usage example, please have a look into [my own `pelicanconf.py`
-](https://github.com/kdeldycke/kevin-deldycke-blog/blob/main/pelicanconf.py).
+theme).
 
 The theme is also sensible to this list of [standard Pelican parameters
 ](https://docs.getpelican.com/en/latest/settings.html):
