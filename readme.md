@@ -4,11 +4,9 @@
   </a>
 </p>
 
-Plumage is a clean and tidy theme for [Pelican](https://getpelican.com), a
-static site generator.
+Plumage is a clean and tidy theme for [Pelican](https://getpelican.com), a static site generator.
 
-I initially created this theme for [my blog](https://kevin.deldycke.com), but
-it is now generic enough to be used by anyone.
+I initially created this theme for [my blog](https://kevin.deldycke.com), but it is now generic enough to be used by anyone.
 
 ## Features
 
@@ -119,8 +117,7 @@ found 0 vulnerabilities
 
 ## Settings
 
-Plumage can be customized by adding these optional parameters to your
-`pelicanconf.py` file:
+Plumage can be customized by adding these optional parameters to your `pelicanconf.py` file:
 
 | Setting name                                                                                  | Default value | Description                                                                                                                                                    |
 | :-------------------------------------------------------------------------------------------- | :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,12 +143,9 @@ Plumage can be customized by adding these optional parameters to your
 | [`SOCIAL`](http://docs.getpelican.com/en/stable/settings.html#SOCIAL)                         |               | A list of tuples (Title, URL) to appear in the first columns of the footer.                                                                                    |
 | `STORK_SEARCH`                                                                                | `False`       | Activate [Stork](https://stork-search.net) static search engine. Requires the [official Pelican's `search` plugin](https://github.com/pelican-plugins/search). |
 
-Most of these [parameters are similar to `notmyidea`'s
-](https://docs.getpelican.com/en/latest/settings.html#themes) (Pelican's default
-theme).
+Most of these [parameters are similar to `notmyidea`'s ](https://docs.getpelican.com/en/latest/settings.html#themes) (Pelican's default theme).
 
-The theme is also sensible to this list of [standard Pelican parameters
-](https://docs.getpelican.com/en/latest/settings.html):
+The theme is also sensible to this list of [standard Pelican parameters ](https://docs.getpelican.com/en/latest/settings.html):
 
 - `ARCHIVES_SAVE_AS`
 - `AUTHOR`
@@ -272,8 +266,7 @@ $ npx @divriots/jampack ./output
 
 ### Why is the search not working?
 
-The [official Pelican's `search` plugin](https://github.com/pelican-plugins/search) needs to
-be installed.
+The [official Pelican's `search` plugin](https://github.com/pelican-plugins/search) needs to be installed.
 
 TODO: Activate search field automatically if the plugin is present.
 
@@ -326,16 +319,13 @@ $ uv run --group test -- pytest
 
 ## License
 
-This software is licensed under the [GNU General Public License v2 or later
-(GPLv2+)](https://github.com/kdeldycke/plumage/blob/main/license).
+This software is licensed under the [GNU General Public License v2 or later (GPLv2+)](https://github.com/kdeldycke/plumage/blob/main/license).
 
-Copyright © 2012-2026 [Kevin Deldycke](https://kevin.deldycke.com) and
-[contributors](https://github.com/kdeldycke/plumage/graphs/contributors).
+Copyright © 2012-2026 [Kevin Deldycke](https://kevin.deldycke.com) and [contributors](https://github.com/kdeldycke/plumage/graphs/contributors).
 
 ## Third-party assets
 
-The theme embed copies of some external software, scripts, libraries and
-artworks.
+The theme embed copies of some external software, scripts, libraries and artworks.
 
 Three files under `plumage/static/` are copies taken from the npm packages listed in [`plumage/package.json`](https://github.com/kdeldycke/plumage/blob/main/plumage/package.json), committed so a generated site can serve them without the npm tree:
 

@@ -48,42 +48,21 @@ The stylelint pins are repeated in `lint.yaml` and `autofix.yaml` rather than fa
 
 ### Linter configuration lives in files, not in the workflow calls
 
-Three linters carry per-project deviations. All of them are declared in configuration the
-workflows pick up implicitly, rather than as flags on the `run:` lines, so that `lint.yaml`
-and `autofix.yaml` cannot drift apart and a local run behaves like CI:
+Three linters carry per-project deviations. All of them are declared in configuration the workflows pick up implicitly, rather than as flags on the `run:` lines, so that `lint.yaml` and `autofix.yaml` cannot drift apart and a local run behaves like CI:
 
-- **stylelint**: `.stylelintrc.yaml`. It selects the shareable config per file type through
-  `overrides`, so the workflows must *not* pass `--config`: that flag replaces the file
-  wholesale. Its `ignoreFiles` skips the generated Pygments stylesheets. There is no CLI flag
-  for individual rules, and `--config` only accepts a path, never inline JSON, so the file is
-  not optional. The empty root `rules: {}` is required: stylelint rejects a configuration
-  whose rules all come from `overrides`.
+- **stylelint**: `.stylelintrc.yaml`. It selects the shareable config per file type through `overrides`, so the workflows must *not* pass `--config`: that flag replaces the file wholesale. Its `ignoreFiles` skips the generated Pygments stylesheets. There is no CLI flag for individual rules, and `--config` only accepts a path, never inline JSON, so the file is not optional. The empty root `rules: {}` is required: stylelint rejects a configuration whose rules all come from `overrides`.
 
-  Because those `overrides` discriminate by file type, each job needs a single call over
-  `plumage/static/**/*.{css,scss}`. The separate CSS and SCSS steps this replaced existed only
-  to pass a different `--config` to each.
+  Because those `overrides` discriminate by file type, each job needs a single call over `plumage/static/**/*.{css,scss}`. The separate CSS and SCSS steps this replaced existed only to pass a different `--config` to each.
 
-- **djlint**: `[tool.djlint]` in `pyproject.toml`, which repomatic does not manage. `H025` is
-  scoped through `[tool.djlint.per-file-ignores]` instead of joining the flat `ignore` list,
-  because it also reports real nesting errors: it caught a `<ul>` inside a `<p>` in
-  `projects.html` that the blanket ignore had been hiding for as long as it was listed there.
+- **djlint**: `[tool.djlint]` in `pyproject.toml`, which repomatic does not manage. `H025` is scoped through `[tool.djlint.per-file-ignores]` instead of joining the flat `ignore` list, because it also reports real nesting errors: it caught a `<ul>` inside a `<p>` in `projects.html` that the blanket ignore had been hiding for as long as it was listed there.
 
-- **zizmor**: inline `# zizmor: ignore[adhoc-packages]` comments, which it accepts on the
-  line above the finding.
+- **zizmor**: inline `# zizmor: ignore[adhoc-packages]` comments, which it accepts on the line above the finding.
 
-Each ignored rule is commented with the reason it does not apply. The recurring theme is that
-the theme styles and templates markup it does not emit (Bootstrap, Pygments, Stork), so rules
-assuming ownership of every class name and every nesting level cannot be satisfied.
+Each ignored rule is commented with the reason it does not apply. The recurring theme is that the theme styles and templates markup it does not emit (Bootstrap, Pygments, Stork), so rules assuming ownership of every class name and every nesting level cannot be satisfied.
 
-`stylelint --fix` cannot repair either rule the Pygments stylesheets trip, so formatting them
-was never going to make `lint-css` pass: skipping them is the only route to green.
+`stylelint --fix` cannot repair either rule the Pygments stylesheets trip, so formatting them was never going to make `lint-css` pass: skipping them is the only route to green.
 
-`djlint --reformat` cannot indent a tag whose opening and closing halves sit in different
-`{% if %}` blocks. It dedents everything downstream instead, silently and far past the construct
-that confused it. Two templates use that idiom, the conditional `<a>` wrapping the thumbnail in
-`projects.html` and the month-boundary `<dl>` in `archives.html`, and both are fenced with
-`{# djlint:off #}` / `{# djlint:on #}`. Guard the smallest region holding the unbalanced tag: with
-the rest of the file still visible, the formatter indents everything around it correctly.
+`djlint --reformat` cannot indent a tag whose opening and closing halves sit in different `{% if %}` blocks. It dedents everything downstream instead, silently and far past the construct that confused it. Two templates use that idiom, the conditional `<a>` wrapping the thumbnail in `projects.html` and the month-boundary `<dl>` in `archives.html`, and both are fenced with `{# djlint:off #}` / `{# djlint:on #}`. Guard the smallest region holding the unbalanced tag: with the rest of the file still visible, the formatter indents everything around it correctly.
 
 ### Facts a workflow restates, and what reconciles them
 
@@ -117,7 +96,7 @@ Since repomatic 7.9.0 the `lint-repo` job *fails* without that scope rather than
 `[tool.repomatic]` in `pyproject.toml`. Three entries are set here:
 
 - `gitignore.extra-categories = ["node"]` keeps Node entries when `sync-gitignore` regenerates `.gitignore`, since the webassets pipeline installs `node_modules` into the package directory.
-- `include = ["lychee"]` keeps `[tool.lychee]` in sync with the bundled excludes. The lychee component ships to awesome-* repositories only, so without this entry a bare `init` never updates that section.
+- `include = ["lychee"]` keeps `[tool.lychee]` in sync with the bundled excludes. The lychee component ships to awesome-\* repositories only, so without this entry a bare `init` never updates that section.
 - `workflow.ignore-paths = ["citation.cff"]` strips a canonical trigger path this project does not carry.
 
 `[tool.uv]`, `[tool.typos]`, `[tool.bumpversion]` and `[tool.lychee]` are synced from repomatic's bundled templates. Local edits to them are re-applied on the next sync, so put deviations behind a `[tool.repomatic]` setting instead. `[tool.pytest]`, `[tool.coverage]` and `[tool.ty]` are seeded once and never revisited: `lint-repo` warns when the bundled template gains an entry they lack.
