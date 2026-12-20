@@ -82,8 +82,9 @@ def test_numbered_links_are_rendered(paginate):
 def test_no_whitespace_only_rel(paginate):
     """A page with no relation must omit rel, not emit a blank one.
 
-    The attribute used to be assembled inline from four conditionals, so an interior page
-    matching none of them rendered rel="    ": whitespace only, and meaningless to crawlers.
+    The attribute used to be assembled inline from four conditionals, so an interior
+    page matching none of them rendered rel="    ": whitespace only, and meaningless to
+    crawlers.
     """
     for link in paginate(4):
         rel = link.get("rel")

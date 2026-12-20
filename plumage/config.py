@@ -31,9 +31,9 @@ ALL_CODE_STYLES: set[str] = {
 }
 """Styles a site can select through ``CODE_STYLE``, one per generated stylesheet.
 
-Matching on the ``.css`` suffix rather than listing the directory keeps anything else that
-lands there out: a stray ``.DS_Store``, which ``[tool.uv.build-backend]`` already has to
-exclude from the distribution, would otherwise register as a selectable style.
+Matching on the ``.css`` suffix rather than listing the directory keeps anything else
+that lands there out: a stray ``.DS_Store``, which ``[tool.uv.build-backend]`` already
+has to exclude from the distribution, would otherwise register as a selectable style.
 """
 
 

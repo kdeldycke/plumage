@@ -45,9 +45,12 @@ STATIC = PLUMAGE_ROOT / "static"
 TEMPLATES = PLUMAGE_ROOT / "templates"
 WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
 
-# Every read below names UTF-8, the way dom_transforms.py and webassets.py do, rather than
-# taking the platform default: cp1252 on Windows. The templates carry arrows and an ➟, the
-# workflow names carry emoji, and none of that decodes there. This one runs at import time,
+# Every read below names UTF-8, the way dom_transforms.py and webassets.py do, rather
+# than
+# taking the platform default: cp1252 on Windows. The templates carry arrows and an ➟,
+# the
+# workflow names carry emoji, and none of that decodes there. This one runs at import
+# time,
 # so the whole module would fail to collect.
 MAIN_SCSS = (STATIC / "css" / "main.scss").read_text(encoding="utf-8")
 
@@ -57,8 +60,9 @@ FONT_DIR_URL = "/theme/fonts"
 FONT_FILES = re.findall(r"url\('#\{\$bootstrap-icons-font-dir\}/([^']+)'\)", MAIN_SCSS)
 """Every font `main.scss` points an `@font-face` at, read off the source.
 
-Matched in the source rather than in compiled CSS on purpose: compiling `main.scss` pulls
-in Bootstrap from `node_modules`, and the suite is meant to run without the npm toolchain.
+Matched in the source rather than in compiled CSS on purpose: compiling `main.scss`
+pulls in Bootstrap from `node_modules`, and the suite is meant to run without the npm
+toolchain.
 """
 
 SCRIPT_FILES = sorted({

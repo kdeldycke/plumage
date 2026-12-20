@@ -69,9 +69,12 @@ BASE_CONTEXT: dict = {
     "hidden_pages": [],
     "MENUITEMS": [],
     "pages": [],
-    # Plain values the base template expects from Pelican and from check_config(). The two
-    # versions are read off the modules check_config() reads them from, rather than pinned:
-    # nothing bumps a literal here, so a pinned one would go stale on the next release and
+    # Plain values the base template expects from Pelican and from check_config(). The
+    # two
+    # versions are read off the modules check_config() reads them from, rather than
+    # pinned:
+    # nothing bumps a literal here, so a pinned one would go stale on the next release
+    # and
     # leave the footer asserting a version no longer shipped. The digest of the scripts
     # comes from the function check_config() calls, for the same reason.
     "AUTHOR": "Test Author",

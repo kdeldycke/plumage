@@ -81,7 +81,8 @@ def postcss_config():
 def setup_webassets(conf: dict[str, Any]) -> dict[str, Any]:
     """Setup pelican-webassets plugin configuration."""
     # PostCSS is the only filter the theme configures. In particular no LIBSASS_STYLE:
-    # the {% assets %} pipeline in base.html ends on a cssmin pass, so asking libsass for
+    # the {% assets %} pipeline in base.html ends on a cssmin pass, so asking libsass
+    # for
     # compressed output too would only do the same work twice. See the parameters each
     # filter accepts: https://webassets.readthedocs.io/en/latest/builtin_filters.html
     #
