@@ -114,12 +114,13 @@ Since repomatic 7.9.0 the `lint-repo` job *fails* without that scope rather than
 
 ### Configuration repomatic reads
 
-`[tool.repomatic]` in `pyproject.toml`. Two entries are load-bearing here:
+`[tool.repomatic]` in `pyproject.toml`. Three entries are set here:
 
 - `gitignore.extra-categories = ["node"]` keeps Node entries when `sync-gitignore` regenerates `.gitignore`, since the webassets pipeline installs `node_modules` into the package directory.
+- `include = ["lychee"]` keeps `[tool.lychee]` in sync with the bundled excludes. The lychee component ships to awesome-* repositories only, so without this entry a bare `init` never updates that section.
 - `workflow.ignore-paths = ["citation.cff"]` strips a canonical trigger path this project does not carry.
 
-`[tool.uv]`, `[tool.typos]`, and `[tool.bumpversion]` are synced from repomatic's bundled templates. Local edits to them are re-applied on the next sync, so put deviations behind a `[tool.repomatic]` setting instead. `[tool.pytest]`, `[tool.coverage]` and `[tool.ty]` are seeded once and never revisited: `lint-repo` warns when the bundled template gains an entry they lack.
+`[tool.uv]`, `[tool.typos]`, `[tool.bumpversion]` and `[tool.lychee]` are synced from repomatic's bundled templates. Local edits to them are re-applied on the next sync, so put deviations behind a `[tool.repomatic]` setting instead. `[tool.pytest]`, `[tool.coverage]` and `[tool.ty]` are seeded once and never revisited: `lint-repo` warns when the bundled template gains an entry they lack.
 
 `[tool.typos]` merges rather than overwrites: local additions to `extend-words` and `extend-identifiers` survive a re-sync, but the merge reorders keys (bundled first, local appended), rewrites the comments of those two tables, and drops a comment beside any key the template owns. Document why a word is allowlisted here, not there. `ges` is the one word allowlisted on top of the bundled defaults: Pygments' CSS class for the `Generic.EmphStrong` token, present in every generated stylesheet under `plumage/static/css/pygments/`.
 
