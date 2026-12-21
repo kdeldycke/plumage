@@ -13,8 +13,7 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
-pygments = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
-soupsieve = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
+soupsieve = "2026-12-21T00:00:00Z"
 
 [[package]]
 name = "alabaster"
@@ -909,7 +908,7 @@ wheels = [
 
 [[package]]
 name = "plumage"
-version = "5.1.0.dev0"
+version = "6.0.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "cssmin" },
