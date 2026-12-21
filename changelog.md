@@ -1,5 +1,10 @@
 # Changelog
 
+## [`5.1.1.dev0` (unreleased)](https://github.com/kdeldycke/plumage/compare/v5.1.0...main)
+
+> [!WARNING]
+> This version is **not released yet** and is under active development.
+
 ## [`5.1.0` (2026-12-21)](https://github.com/kdeldycke/plumage/compare/v5.0.0...v5.1.0)
 
 - Append a digest of the theme's scripts to their URLs, so a browser fetches them again when they change. Templates read it as `PLUMAGE_SCRIPTS_DIGEST`.
