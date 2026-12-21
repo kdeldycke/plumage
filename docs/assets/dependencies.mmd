@@ -7,45 +7,46 @@ flowchart LR
         pelican{{"`pelican`"}}
         pyquery{{"`pyquery`"}}
         pygments{{"`pygments`"}}
-        pyyaml{{"`pyyaml`"}}
         cssmin{{"`cssmin`"}}
         libsass{{"`libsass`"}}
         pynpm{{"`pynpm`"}}
     end
 
     sphinx(["`sphinx`"])
+    markdown_it_py(["`markdown-it-py`"])
     myst_parser(["`myst-parser`"])
     docutils(["`docutils`"])
+    pybtex(["`pybtex`"])
     requests(["`requests`"])
     sphinxcontrib_bibtex(["`sphinxcontrib-bibtex`"])
     jinja2(["`jinja2`"])
-    markdown_it_py(["`markdown-it-py`"])
-    pybtex(["`pybtex`"])
     anyio(["`anyio`"])
     beautifulsoup4(["`beautifulsoup4`"])
+    mdit_py_plugins(["`mdit-py-plugins`"])
+    pluggy(["`pluggy`"])
     pybtex_docutils(["`pybtex-docutils`"])
+    pyyaml(["`pyyaml`"])
     rich(["`rich`"])
+    tzdata(["`tzdata`"])
     colorama(["`colorama`"])
-    coverage(["`coverage`"])
     feedgenerator(["`feedgenerator`"])
     idna(["`idna`"])
-    mdit_py_plugins(["`mdit-py-plugins`"])
     packaging(["`packaging`"])
-    pluggy(["`pluggy`"])
     python_dateutil(["`python-dateutil`"])
     typing_extensions(["`typing-extensions`"])
-    tzdata(["`tzdata`"])
     watchfiles(["`watchfiles`"])
     alabaster(["`alabaster`"])
     babel(["`babel`"])
     blinker(["`blinker`"])
     certifi(["`certifi`"])
     charset_normalizer(["`charset-normalizer`"])
+    coverage(["`coverage`"])
     cssselect(["`cssselect`"])
     execnet(["`execnet`"])
     imagesize(["`imagesize`"])
     iniconfig(["`iniconfig`"])
     latexcodec(["`latexcodec`"])
+    linkify_it_py(["`linkify-it-py`"])
     lxml(["`lxml`"])
     markdown_word_count(["`markdown-word-count`"])
     markupsafe(["`markupsafe`"])
@@ -53,7 +54,7 @@ flowchart LR
     ordered_set(["`ordered-set`"])
     psutil(["`psutil`"])
     roman_numerals(["`roman-numerals`"])
-    six(["`six`"])
+    setuptools(["`setuptools`"])
     snowballstemmer(["`snowballstemmer`"])
     soupsieve(["`soupsieve`"])
     sphinxcontrib_applehelp(["`sphinxcontrib-applehelp`"])
@@ -62,21 +63,18 @@ flowchart LR
     sphinxcontrib_jsmath(["`sphinxcontrib-jsmath`"])
     sphinxcontrib_qthelp(["`sphinxcontrib-qthelp`"])
     sphinxcontrib_serializinghtml(["`sphinxcontrib-serializinghtml`"])
-    tomli(["`tomli`"])
     unidecode(["`unidecode`"])
     urllib3(["`urllib3`"])
 
     subgraph grp_test [--group test]
-        pytest{{"`pytest >=8.4`"}}
-        pytest_cov{{"`pytest-cov >=7`"}}
+        pytest{{"`pytest >=9`"}}
         pytest_xdist{{"`pytest-xdist >=3.8`"}}
-        types_pyyaml{{"`types-pyyaml >=6`"}}
+        pytest_cov{{"`pytest-cov >=7`"}}
     end
 
     plumage ==>|" >=4.12 "| pelican
-    plumage ==>|" >=1.4 "| pelican_myst_reader
+    plumage ==>|" >=2.0.0b0 "| pelican_myst_reader
     plumage ==>|" >=2.18 "| pygments
-    plumage ==>|" >=6 "| pyyaml
     plumage ==>|" >=2 "| pyquery
     plumage ==>|" >=2 "| pelican_webassets
     plumage ==>|" >=0.2 "| cssmin
@@ -86,40 +84,49 @@ flowchart LR
     pelican --> pygments
     pelican --> jinja2
     pelican --> rich
+    pelican --> tzdata
     pelican --> feedgenerator
     pelican --> python_dateutil
-    pelican --> tzdata
     pelican --> watchfiles
     pelican --> blinker
     pelican --> ordered_set
     pelican --> unidecode
     pelican_myst_reader --> pelican
+    pelican_myst_reader --> markdown_it_py
     pelican_myst_reader --> myst_parser
     pelican_myst_reader --> docutils
+    pelican_myst_reader --> pybtex
     pelican_myst_reader --> sphinxcontrib_bibtex
-    pelican_myst_reader --> pyyaml
     pelican_myst_reader --> beautifulsoup4
+    pelican_myst_reader --> pyyaml
     pelican_myst_reader --> markdown_word_count
+    pelican_myst_reader --> setuptools
     pytest --> pygments
+    pytest --> pluggy
     pytest --> colorama
     pytest --> packaging
-    pytest --> pluggy
     pytest --> iniconfig
-    pytest_cov --> pytest
-    pytest_cov --> coverage
-    pytest_cov --> pluggy
     pytest_xdist --> pytest
+    pytest_xdist --> pluggy
     pytest_xdist --> execnet
     pytest_xdist --> psutil
+    pytest_cov --> pytest
+    pytest_cov --> pluggy
+    pytest_cov --> coverage
     pyquery --> cssselect
     pyquery --> lxml
     pelican_webassets --> pelican
+    markdown_it_py --> mdit_py_plugins
+    markdown_it_py --> linkify_it_py
+    markdown_it_py --> mdurl
     myst_parser --> sphinx
+    myst_parser --> markdown_it_py
     myst_parser --> docutils
     myst_parser --> jinja2
-    myst_parser --> markdown_it_py
-    myst_parser --> pyyaml
     myst_parser --> mdit_py_plugins
+    myst_parser --> pyyaml
+    pybtex --> pyyaml
+    pybtex --> latexcodec
     sphinxcontrib_bibtex --> sphinx
     sphinxcontrib_bibtex --> docutils
     sphinxcontrib_bibtex --> pybtex
@@ -127,11 +134,10 @@ flowchart LR
     jinja2 --> markupsafe
     beautifulsoup4 --> typing_extensions
     beautifulsoup4 --> soupsieve
-    rich --> pygments
     rich --> markdown_it_py
-    coverage --> tomli
+    rich --> pygments
     feedgenerator --> tzdata
-    python_dateutil --> six
+    python_dateutil --> tzdata
     watchfiles --> anyio
     sphinx --> docutils
     sphinx --> pygments
@@ -150,14 +156,11 @@ flowchart LR
     sphinx --> sphinxcontrib_jsmath
     sphinx --> sphinxcontrib_qthelp
     sphinx --> sphinxcontrib_serializinghtml
-    markdown_it_py --> mdurl
-    pybtex --> pyyaml
-    pybtex --> latexcodec
     anyio --> idna
     anyio --> typing_extensions
+    mdit_py_plugins --> markdown_it_py
     pybtex_docutils --> docutils
     pybtex_docutils --> pybtex
-    mdit_py_plugins --> markdown_it_py
     requests --> idna
     requests --> certifi
     requests --> charset_normalizer
@@ -184,6 +187,7 @@ flowchart LR
     click jinja2 "https://pypi.org/project/jinja2/" _blank
     click latexcodec "https://pypi.org/project/latexcodec/" _blank
     click libsass "https://pypi.org/project/libsass/" _blank
+    click linkify_it_py "https://pypi.org/project/linkify-it-py/" _blank
     click lxml "https://pypi.org/project/lxml/" _blank
     click markdown_it_py "https://pypi.org/project/markdown-it-py/" _blank
     click markdown_word_count "https://pypi.org/project/markdown-word-count/" _blank
@@ -212,7 +216,7 @@ flowchart LR
     click requests "https://pypi.org/project/requests/" _blank
     click rich "https://pypi.org/project/rich/" _blank
     click roman_numerals "https://pypi.org/project/roman-numerals/" _blank
-    click six "https://pypi.org/project/six/" _blank
+    click setuptools "https://pypi.org/project/setuptools/" _blank
     click snowballstemmer "https://pypi.org/project/snowballstemmer/" _blank
     click soupsieve "https://pypi.org/project/soupsieve/" _blank
     click sphinx "https://pypi.org/project/sphinx/" _blank
@@ -223,8 +227,6 @@ flowchart LR
     click sphinxcontrib_jsmath "https://pypi.org/project/sphinxcontrib-jsmath/" _blank
     click sphinxcontrib_qthelp "https://pypi.org/project/sphinxcontrib-qthelp/" _blank
     click sphinxcontrib_serializinghtml "https://pypi.org/project/sphinxcontrib-serializinghtml/" _blank
-    click tomli "https://pypi.org/project/tomli/" _blank
-    click types_pyyaml "https://pypi.org/project/types-pyyaml/" _blank
     click typing_extensions "https://pypi.org/project/typing-extensions/" _blank
     click tzdata "https://pypi.org/project/tzdata/" _blank
     click unidecode "https://pypi.org/project/unidecode/" _blank
@@ -243,8 +245,6 @@ flowchart LR
     style pytest stroke-width:3px
     style pytest_cov stroke-width:3px
     style pytest_xdist stroke-width:3px
-    style pyyaml stroke-width:3px
-    style types_pyyaml stroke-width:3px
 
     style primary-deps fill:#1565C020,stroke:#42A5F5
     style grp_test fill:#546E7A20,stroke:#90A4AE
