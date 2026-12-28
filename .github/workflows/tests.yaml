@@ -95,7 +95,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-          version: "0.13.9"
+          version: "0.13.12"
       - name: Unittests
         # The coverage floor is `[tool.coverage] report.fail_under`. No `--cov-fail-under` is passed here: it would
         # outrank that config. The JSON report feeds the next step.
